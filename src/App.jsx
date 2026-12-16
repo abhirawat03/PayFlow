@@ -7,10 +7,13 @@ import PaymentSummary from "@/components/PaymentSummary";
 import DemoNotice from "@/components/DemoNotice";
 import TransactionHistory from "@/components/TransactionHistory";
 import TransactionDetails from "@/components/TransactionDetails";
+import { usePaymentForm } from "@/hooks/usePaymentForm";
 
 function App() {
   const [selectedTransaction, setSelectedTransaction] =
     useState(null);
+
+  const form = usePaymentForm();
 
   return (
     <div className="flex min-h-screen flex-col bg-muted/30">
@@ -34,24 +37,31 @@ function App() {
 
         {/* Payment section */}
         {/* Payment section */}
-<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-  {/* Payment form */}
-  <div className="order-2 min-w-0 lg:order-1 lg:row-span-2">
-    <PaymentForm />
-  </div>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
 
-  {/* Card preview */}
-  <div className="order-1 min-w-0 lg:order-2">
-    <CardPreview />
-  </div>
+          <div className="order-2 min-w-0 lg:order-1 lg:row-span-2">
+            <PaymentForm form={form} />
+          </div>
 
-  {/* Payment summary and demo notice */}
-  <div className="order-3 min-w-0 space-y-6">
-    <PaymentSummary />
-    <DemoNotice />
-  </div>
-</div>
-        
+          <div className="order-1 min-w-0 lg:order-2">
+            <CardPreview
+              cardholderName={form.values.cardholderName}
+              cardNumber={form.values.cardNumber}
+              expiryDate={form.values.expiryDate}
+              brand={form.cardBrand}
+            />
+          </div>
+
+          <div className="order-3 min-w-0 space-y-6">
+            <PaymentSummary
+              amount={form.values.amount}
+              currency={form.values.currency}
+            />
+
+            <DemoNotice />
+          </div>
+
+        </div>
 
         {/* Transaction history */}
         <div className="mt-8">

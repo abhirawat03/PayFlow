@@ -1,11 +1,11 @@
 import { CreditCard, LockKeyhole } from "lucide-react";
 
 import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
 
 import { Input } from "@/components/ui/input";
@@ -14,162 +14,295 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 
-function PaymentForm() {
-    return (
-        <Card className="gap-5 shadow-sm">
-            <CardHeader>
-                <div className="flex items-center justify-between">
-                    <CardTitle className="text-xl">
-                        Payment details
-                    </CardTitle>
+import CardInput from "@/components/CardInput";
+import FieldError from "@/components/FieldError";
 
-                    <CreditCard
-                        size={20}
-                        className="text-muted-foreground"
-                        aria-hidden="true"
-                    />
-                </div>
+import { formatCurrency } from "@/utils/formatCurrency";
 
-                <CardDescription>
-                    Fill in your card information below.
-                </CardDescription>
-            </CardHeader>
+function PaymentForm({ form, onSubmit }) {
+  const {
+    values,
+    isValid,
+    cardBrand,
+    cvvLength,
+    handleChange,
+    handleBlur,
+    getFieldError,
+    touchAllFields,
+  } = form;
 
-            <CardContent>
-                <form
-                    className="space-y-5"
-                    onSubmit={(event) => event.preventDefault()}
+  const nameError = getFieldError("cardholderName");
+  const cardError = getFieldError("cardNumber");
+  const expiryError = getFieldError("expiryDate");
+  const cvvError = getFieldError("cvv");
+  const amountError = getFieldError("amount");
+  const currencyError = getFieldError("currency");
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    touchAllFields();
+
+    if (!isValid) return;
+
+    onSubmit?.({
+      ...values,
+      cardholderName: values.cardholderName.trim(),
+      amount: Number(values.amount),
+    });
+  }
+
+  return (
+    <Card className="gap-5 shadow-sm">
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-xl">
+            Payment details
+          </CardTitle>
+
+          <CreditCard
+            size={20}
+            className="text-muted-foreground"
+            aria-hidden="true"
+          />
+        </div>
+
+        <CardDescription>
+          Fill in your card information below.
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent>
+        <form
+          className="space-y-5"
+          onSubmit={handleSubmit}
+          noValidate
+          autoComplete="off"
+        >
+          <Separator />
+
+          {/* Cardholder name */}
+          <div className="space-y-2">
+            <Label htmlFor="cardholderName">
+              Cardholder name
+            </Label>
+
+            <Input
+              id="cardholderName"
+              name="cardholderName"
+              placeholder="Name on card"
+              value={values.cardholderName}
+              onChange={(event) =>
+                handleChange(
+                  "cardholderName",
+                  event.target.value
+                )
+              }
+              onBlur={() =>
+                handleBlur("cardholderName")
+              }
+              aria-invalid={Boolean(nameError)}
+              aria-describedby={
+                nameError
+                  ? "cardholderName-error"
+                  : undefined
+              }
+              className="h-11"
+            />
+
+            <FieldError
+              id="cardholderName-error"
+              error={nameError}
+            />
+          </div>
+
+          {/* Card number */}
+          <CardInput
+            value={values.cardNumber}
+            brand={cardBrand}
+            error={cardError}
+            onChange={(value) =>
+              handleChange("cardNumber", value)
+            }
+            onBlur={() => handleBlur("cardNumber")}
+          />
+
+          {/* Expiry date and CVV */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="expiryDate">
+                Expiry date
+              </Label>
+
+              <Input
+                id="expiryDate"
+                name="expiryDate"
+                placeholder="MM/YY"
+                inputMode="numeric"
+                value={values.expiryDate}
+                onChange={(event) =>
+                  handleChange(
+                    "expiryDate",
+                    event.target.value
+                  )
+                }
+                onBlur={() =>
+                  handleBlur("expiryDate")
+                }
+                aria-invalid={Boolean(expiryError)}
+                aria-describedby={
+                  expiryError
+                    ? "expiryDate-error"
+                    : undefined
+                }
+                className="h-11"
+              />
+
+              <FieldError
+                id="expiryDate-error"
+                error={expiryError}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="cvv">CVV</Label>
+
+              <Input
+                id="cvv"
+                name="cvv"
+                type="password"
+                inputMode="numeric"
+                placeholder={"•".repeat(cvvLength)}
+                value={values.cvv}
+                onChange={(event) =>
+                  handleChange(
+                    "cvv",
+                    event.target.value
+                  )
+                }
+                onBlur={() => handleBlur("cvv")}
+                aria-invalid={Boolean(cvvError)}
+                aria-describedby={
+                  cvvError
+                    ? "cvv-error"
+                    : undefined
+                }
+                className="h-11"
+              />
+
+              <FieldError
+                id="cvv-error"
+                error={cvvError}
+              />
+            </div>
+          </div>
+
+          {/* Amount and currency */}
+          <div className="space-y-2">
+            <Label htmlFor="amount">
+              Payment amount
+            </Label>
+
+            <div className="flex gap-2">
+              <Select
+                value={values.currency}
+                onValueChange={(value) =>
+                  handleChange("currency", value)
+                }
+              >
+                <SelectTrigger
+                  aria-label="Payment currency"
+                  aria-invalid={Boolean(currencyError)}
+                  aria-describedby={
+                    currencyError
+                      ? "currency-error"
+                      : undefined
+                  }
+                  className="h-11! w-24 shrink-0 sm:w-28"
                 >
-                    <Separator />
+                  <SelectValue />
+                </SelectTrigger>
 
-                    {/* Cardholder name */}
-                    <div className="space-y-2">
-                        <Label htmlFor="cardholderName">
-                            Cardholder name
-                        </Label>
+                <SelectContent>
+                  <SelectItem value="INR">
+                    INR (₹)
+                  </SelectItem>
 
-                        <Input
-                            id="cardholderName"
-                            name="cardholderName"
-                            placeholder="Name on card"
-                            className="h-11"
-                        />
-                    </div>
+                  <SelectItem value="USD">
+                    USD ($)
+                  </SelectItem>
+                </SelectContent>
+              </Select>
 
-                    {/* Card number */}
-                    <div className="space-y-2">
-                        <Label htmlFor="cardNumber">
-                            Card number
-                        </Label>
+              <Input
+                id="amount"
+                name="amount"
+                type="text"
+                inputMode="decimal"
+                placeholder="0.00"
+                value={values.amount}
+                onChange={(event) =>
+                  handleChange(
+                    "amount",
+                    event.target.value
+                  )
+                }
+                onBlur={() => handleBlur("amount")}
+                aria-invalid={Boolean(amountError)}
+                aria-describedby={
+                  amountError
+                    ? "amount-error"
+                    : undefined
+                }
+                className="h-11 min-w-0"
+              />
+            </div>
 
-                        <div className="relative">
-                            <Input
-                                id="cardNumber"
-                                name="cardNumber"
-                                placeholder="0000 0000 0000 0000"
-                                inputMode="numeric"
-                                className="h-11 pr-11"
-                            />
+            <FieldError
+              id="amount-error"
+              error={amountError}
+            />
 
-                            <CreditCard
-                                size={18}
-                                aria-hidden="true"
-                                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                            />
-                        </div>
-                    </div>
+            <FieldError
+              id="currency-error"
+              error={currencyError}
+            />
+          </div>
 
-                    {/* Expiry date and CVV */}
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="expiryDate">
-                                Expiry date
-                            </Label>
+          {/* Pay button */}
+          <Button
+            type="submit"
+            disabled={!isValid}
+            className="h-12 w-full text-base"
+          >
+            <LockKeyhole
+              size={17}
+              aria-hidden="true"
+            />
 
-                            <Input
-                                id="expiryDate"
-                                name="expiryDate"
-                                placeholder="MM/YY"
-                                inputMode="numeric"
-                                className="h-11"
-                            />
-                        </div>
+            {values.amount && !form.errors.amount
+              ? `Pay ${formatCurrency(
+                  values.amount,
+                  values.currency
+                )}`
+              : "Pay now"}
+          </Button>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="cvv">CVV</Label>
-
-                            <Input
-                                id="cvv"
-                                name="cvv"
-                                type="password"
-                                placeholder="•••"
-                                inputMode="numeric"
-                                className="h-11"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Payment amount and currency */}
-                    <div className="space-y-2">
-                        <Label htmlFor="amount">
-                            Payment amount
-                        </Label>
-
-                        <div className="flex gap-2">
-                            <Select defaultValue="INR">
-                                <SelectTrigger
-                                    aria-label="Payment currency"
-                                    className="h-11! w-25 shrink-0"
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-
-                                <SelectContent>
-                                    <SelectItem value="INR">
-                                        INR (₹)
-                                    </SelectItem>
-
-                                    <SelectItem value="USD">
-                                        USD ($)
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-
-                            <Input
-                                id="amount"
-                                name="amount"
-                                type="text"
-                                inputMode="decimal"
-                                placeholder="0.00"
-                                className="h-11 min-w-0"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Submit button */}
-                    <Button
-                        type="submit"
-                        disabled
-                        className="h-12 w-full text-base"
-                    >
-                        <LockKeyhole size={17} aria-hidden="true" />
-                        Pay now
-                    </Button>
-
-                    <p className="text-center text-xs text-muted-foreground">
-                        Use test card details only. No real money will be charged.
-                    </p>
-                </form>
-            </CardContent>
-        </Card>
-    );
+          <p className="text-center text-xs text-muted-foreground">
+            Use test card details only. No real money
+            will be charged.
+          </p>
+        </form>
+      </CardContent>
+    </Card>
+  );
 }
 
 export default PaymentForm;

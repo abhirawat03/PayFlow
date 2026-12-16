@@ -1,37 +1,79 @@
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { useState } from "react";
+
+import Header from "@/components/Header";
+import PaymentForm from "@/components/PaymentForm";
+import CardPreview from "@/components/CardPreview";
+import PaymentSummary from "@/components/PaymentSummary";
+import DemoNotice from "@/components/DemoNotice";
+import TransactionHistory from "@/components/TransactionHistory";
+import TransactionDetails from "@/components/TransactionDetails";
 
 function App() {
+  const [selectedTransaction, setSelectedTransaction] =
+    useState(null);
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>PayFlow</CardTitle>
-        </CardHeader>
+    <div className="flex min-h-screen flex-col bg-muted/30">
+      <Header />
 
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="name">Cardholder name</Label>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        {/* Page heading */}
+        <div className="mb-6 sm:mb-8">
+          <p className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Payment gateway / Checkout
+          </p>
 
-            <Input
-              id="name"
-              placeholder="Enter your name"
-            />
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Complete your payment
+          </h1>
 
-          <Button className="w-full">
-            Continue
-          </Button>
-        </CardContent>
-      </Card>
-    </main>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Enter your card details to make a simulated payment.
+          </p>
+        </div>
+
+        {/* Payment section */}
+        {/* Payment section */}
+<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+  {/* Payment form */}
+  <div className="order-2 min-w-0 lg:order-1 lg:row-span-2">
+    <PaymentForm />
+  </div>
+
+  {/* Card preview */}
+  <div className="order-1 min-w-0 lg:order-2">
+    <CardPreview />
+  </div>
+
+  {/* Payment summary and demo notice */}
+  <div className="order-3 min-w-0 space-y-6">
+    <PaymentSummary />
+    <DemoNotice />
+  </div>
+</div>
+        
+
+        {/* Transaction history */}
+        <div className="mt-8">
+          <TransactionHistory
+            onSelectTransaction={setSelectedTransaction}
+          />
+        </div>
+      </main>
+
+      {/* Transaction details dialog */}
+      <TransactionDetails
+        transaction={selectedTransaction}
+        onClose={() => setSelectedTransaction(null)}
+      />
+
+      {/* Footer */}
+      <footer className="border-t bg-background px-4 py-5 text-center">
+        <p className="text-xs text-muted-foreground">
+          PayFlow · Payment Gateway Simulator
+        </p>
+      </footer>
+    </div>
   );
 }
 

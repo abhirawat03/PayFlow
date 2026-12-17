@@ -1,33 +1,27 @@
-import { Wallet, ShieldCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Wallet } from "lucide-react";
 
 function Header() {
-    return (
-        <header className="border-b bg-background">
-            <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-                <div className="flex items-center gap-3">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                        <Wallet size={22} aria-hidden="true" />
-                    </div>
+  return (
+    <header className="border-b bg-background">
+      <div className="mx-auto flex h-18 max-w-6xl items-center px-4 sm:px-6">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Wallet className="size-5" />
+          </div>
 
-                    <div>
-                        <p className="text-xl font-bold tracking-tight">
-                            PayFlow
-                        </p>
+          <div>
+            <h1 className="text-lg font-semibold">
+              PayFlow
+            </h1>
 
-                        <p className="hidden text-xs text-muted-foreground sm:block">
-                            Payment gateway simulator
-                        </p>
-                    </div>
-                </div>
-
-                <Badge variant="outline" className="gap-1.5 px-3 py-1.5">
-                    <ShieldCheck size={14} aria-hidden="true" />
-                    Demo mode
-                </Badge>
-            </div>
-        </header>
-    );
+            <p className="hidden text-xs text-muted-foreground sm:block">
+              Payment gateway simulator
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
 }
 
 export default Header;

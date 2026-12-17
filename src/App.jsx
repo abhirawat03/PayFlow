@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 import Header from "@/components/Header";
 import PaymentForm from "@/components/PaymentForm";
 import CardPreview from "@/components/CardPreview";
-import PaymentSummary from "@/components/PaymentSummary";
-import DemoNotice from "@/components/DemoNotice";
 import StatusScreen from "@/components/StatusScreen";
 import TransactionHistory from "@/components/TransactionHistory";
 import TransactionDetails from "@/components/TransactionDetails";
@@ -81,8 +79,8 @@ function App() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
-          <div className="order-2 min-w-0 lg:order-1 lg:row-span-2">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+          <div className="order-2 min-w-0 lg:order-1">
             {isIdle ? (
               <PaymentForm
                 form={form}
@@ -111,25 +109,6 @@ function App() {
               expiryDate={form.values.expiryDate}
               brand={form.cardBrand}
             />
-          </div>
-
-          <div className="order-3 min-w-0 space-y-6">
-            <PaymentSummary
-              amount={
-                isIdle
-                  ? form.errors.amount
-                    ? ""
-                    : form.values.amount
-                  : payment.currentTransaction?.amount
-              }
-              currency={
-                isIdle
-                  ? form.values.currency
-                  : payment.currentTransaction?.currency
-              }
-            />
-
-            <DemoNotice />
           </div>
         </div>
 

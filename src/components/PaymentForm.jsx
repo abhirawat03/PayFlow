@@ -296,8 +296,7 @@ function PaymentForm({ form, onSubmit }) {
           </Button>
 
           <p className="text-center text-xs text-muted-foreground">
-            Use test card details only. No real money
-            will be charged.
+            For demonstration purposes only. Use test card details. No real payments are processed.
           </p>
         </form>
       </CardContent>
